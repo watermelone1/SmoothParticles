@@ -1,11 +1,11 @@
 package net.fatcactis;
 
-import net.minecraft.block.Block;
-import net.minecraft.registry.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
 
 public class RegistryUtil {
     public static int getIdFromBlock(Block block) {
-        return Registries.BLOCK.getRawId(block);
+        return BuiltInRegistries.BLOCK.getId(block);
     }
-    public static Block getBlockFromId(int block) { return Registries.BLOCK.get(block); }
+    public static Block getBlockFromId(int block) { return BuiltInRegistries.BLOCK.byId(block); }
 }
