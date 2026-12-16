@@ -1,43 +1,25 @@
 package net.fatcactis;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
-import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
-import net.minecraft.block.Block;
-import net.minecraft.client.particle.DustPlumeParticle;
-import net.minecraft.client.particle.EndRodParticle;
-import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.particle.DustParticleEffect;
-import net.minecraft.registry.Registries;
-
-import java.util.Arrays;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
 
 public class SmoothParticlesClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        int i = 0;
-        for (Block block : Registries.BLOCK) {
-//            int start = 352; //350 u
-//            int end = 354;
-//            register(Math.clamp(i, start, end));
-//            SmoothParticles.LOGGER.info(RegistryUtil.getBlockFromId(Math.clamp(i, start, end)).toString() + " " + Math.clamp(i, start, end));
-            register(i);
-            i++;
-        }
-        //brick slab
-        //stone brick slab
-        //mud brick slab
-        //nether brick sla
-        //quartz slab
-        //red sandstone slab
+        SmoothParticles.PARTICLE_TYPES.forEach(this::register);
     }
-    void register(int index) {
-        SmoothParticles.LOGGER.info("client register index" + index);
-        SmoothParticles.LOGGER.info(SmoothParticles.PARTICLE_TYPES.get(index).toString());
-        ParticleFactoryRegistry.PendingParticleFactory factory = GravityBlock.Factory::new;
-        if (RegistryUtil.getBlockFromId(index).toString().contains("leaves")) {
-            factory = GravityBlock.Factory::new;
+
+    private void register(Identifier blockId, SimpleParticleType type) {
+        Block block = BuiltInRegistries.BLOCK.getValue(blockId);
+        if (SmoothParticlesClient.class.getResource("/assets/smoothparticles/particles/" + blockId.getPath() + ".json") == null) {
+            ParticleProviderRegistry.getInstance().register(type,
+                (options, level, x, y, z, xd, yd, zd, random) -> new net.minecraft.client.particle.TerrainParticle(level, x, y, z, xd, yd, zd, block.defaultBlockState()));
+            return;
         }
-        ParticleFactoryRegistry.getInstance().register(SmoothParticles.PARTICLE_TYPES.get(index), factory);
+        ParticleProviderRegistry.getInstance().register(type, GravityBlock.Factory::new);
     }
 }
